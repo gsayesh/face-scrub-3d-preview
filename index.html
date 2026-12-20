@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Exfoliating Face Scrub, 100 ml: interactive 3D preview</title>
+<style>
+  html, body { height: 100%; margin: 0; background: #ffffff; }
+  body {
+    font: 13px/1.45 "Inter", "Helvetica Neue", Helvetica, "Segoe UI", Arial, sans-serif;
+    color: #4a4f55; overflow: hidden; -webkit-font-smoothing: antialiased;
+  }
+  model-viewer {
+    display: block; width: 100%; height: calc(100% - 112px);
+    background: #ffffff; --poster-color: #ffffff;
+    --progress-bar-color: #9fb3c2; --progress-bar-height: 2px;
+  }
+  .bar {
+    position: fixed; left: 0; right: 0; bottom: 0; height: 112px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px;
+  }
+  .row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; }
+  .label { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: #9aa1a8; margin: 0 6px 0 14px; }
+  .label:first-child { margin-left: 0; }
+  button {
+    font: inherit; font-size: 12.5px; color: #3c4248; background: #fff;
+    border: 1px solid #d9dde1; border-radius: 999px; padding: 5px 13px; cursor: pointer;
+    transition: background .15s, color .15s, border-color .15s;
+  }
+  button:hover { border-color: #9aa1a8; }
+  button[aria-pressed="true"] { background: #1d2227; color: #fff; border-color: #1d2227; }
+  .hint { font-size: 11.5px; color: #8c949b; letter-spacing: .02em; }
+  .hint b { color: #4a4f55; font-weight: 600; }
+  @media (max-width: 640px) { .label { display: none; } button { padding: 5px 10px; } }
+</style>
+<script type="module" src="model-viewer.min.js"></script>
+</head>
+<body>
+<model-viewer
+  id="viewer"
+  src="face-scrub-100ml-preview.glb"
+  alt="fLARIEL Exfoliating Face Scrub, 100 ml: 3D model with matte soft-touch sleeve, raised glossy print and the matte black faceted cap with its glossy neck ring"
+  camera-controls
+  touch-action="none"
+  interaction-prompt="none"
+  environment-image="studio.hdr"
+  tone-mapping="neutral"
+  exposure="0.75"
+  shadow-intensity="0.6"
+  shadow-softness="0.9"
+  camera-target="0m 0.0855m 0m"
+  camera-orbit="0deg 84deg 0.62m"
+  field-of-view="18deg"
+  min-camera-orbit="auto 0deg 0.07m"
+  max-camera-orbit="auto 180deg 1.2m"
+  min-field-of-view="6deg"
+  max-field-of-view="40deg"
+  interpolation-decay="90">
+</model-viewer>
+<div class="bar">
+  <div class="row" id="views">
+    <span class="label">View</span>
+    <button data-view="front" aria-pressed="true">Front</button>
+    <button data-view="print">Raised print</button>
+    <button data-view="touch">Soft-touch</button>
+    <button data-view="cap">Faceted cap</button>
+    <button data-view="end">Cap end</button>
+    <button data-view="back">Back</button>
+    <span class="label">Light</span>
+    <button data-env="studio.hdr" aria-pressed="true">Studio</button>
+    <button data-env="raking.hdr">Raking light</button>
+  </div>
+  <div class="hint"><b>Exfoliating Face Scrub, 100 ml</b> &middot; drag to rotate &middot; scroll or pinch to zoom &middot; &ldquo;Raking light&rdquo; shows the relief of the print</div>
+</div>
+<script>
+  const v = document.getElementById('viewer');
+  const VIEWS = {
+    front: { target: '0m 0.0855m 0m',     orbit: '0deg 84deg 0.62m',    fov: '18deg' },
+    print: { target: '0m 0.1335m 0.009m', orbit: '-28deg 78deg 0.16m',  fov: '13deg' },
+    touch: { target: '0m 0.118m 0m',      orbit: '52deg 80deg 0.30m',   fov: '15deg' },
+    cap:   { target: '0m 0.010m 0m',      orbit: '24deg 74deg 0.17m',   fov: '12deg' },
+    end:   { target: '0m 0.006m 0m',      orbit: '-32deg 122deg 0.17m', fov: '13deg' },
+    back:  { target: '0m 0.0855m 0m',     orbit: '180deg 84deg 0.62m',  fov: '18deg' }
+  };
+  function press(group, btn) {
+    document.querySelectorAll(group).forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+  }
+  document.querySelectorAll('button[data-view]').forEach(btn => btn.addEventListener('click', () => {
+    const s = VIEWS[btn.dataset.view];
+    v.cameraTarget = s.target; v.cameraOrbit = s.orbit; v.fieldOfView = s.fov;
+    press('button[data-view]', btn);
+  }));
+  document.querySelectorAll('button[data-env]').forEach(btn => btn.addEventListener('click', () => {
+    v.environmentImage = btn.dataset.env;
+    v.exposure = btn.dataset.env === "raking.hdr" ? 1.0 : 0.75;
+    press('button[data-env]', btn);
+  }));
+  v.addEventListener('camera-change', e => {
+    if (e.detail && e.detail.source === 'user-interaction') press('button[data-view]', null);
+  });
+</script>
+</body>
+</html>
